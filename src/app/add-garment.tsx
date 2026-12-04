@@ -88,7 +88,6 @@ export default function AddGarmentScreen() {
               onPress={takePhoto}
               style={styles.photoButton}
             >
-              {" "}
               <ThemedText style={styles.photoButtonText}>Hacer foto</ThemedText>
             </Pressable>
 
