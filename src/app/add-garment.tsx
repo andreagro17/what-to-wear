@@ -3,6 +3,7 @@ import { useAppFonts } from "@/context/app-fonts";
 import { useTheme } from "@/hooks/use-theme";
 import { useState } from "react";
 import {
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -11,17 +12,49 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { Image } from "expo-image";
+import * as ImagePicker from "expo-image-picker";
+
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { Spacing } from "@/constants/theme";
 
 type GarmentCategory = (typeof GARMENT_CATEGORIES)[number];
 export default function AddGarmentScreen() {
+  const [imageUri, setImageUri] = useState<string | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
   const [category, setCategory] = useState<GarmentCategory | null>(null);
   const [isCategoryOpen, setIsCategoryOpen] = useState(false);
   const [color, setColor] = useState("");
   const theme = useTheme();
   const fonts = useAppFonts();
+  async function takePhoto() {
+    setPhotoError(null);
+
+    try {
+      if (Platform.OS !== "web") {
+        const permission = await ImagePicker.requestCameraPermissionsAsync();
+
+        if (!permission.granted) {
+          setPhotoError(
+            "Necesitamos permiso para usar la cámara. Revisa los ajustes del dispositivo.",
+          );
+          return;
+        }
+      }
+
+      const result = await ImagePicker.launchCameraAsync({
+        mediaTypes: ["images"],
+        quality: 1,
+      });
+
+      if (!result.canceled && result.assets[0]) {
+        setImageUri(result.assets[0].uri);
+      }
+    } catch {
+      setPhotoError("No se ha podido abrir la cámara. Inténtalo de nuevo.");
+    }
+  }
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView edges={["bottom"]} style={styles.container}>
@@ -34,11 +67,28 @@ export default function AddGarmentScreen() {
           <ThemedText type="smallBold">Fotografía</ThemedText>
 
           <ThemedView type="backgroundElement" style={styles.photoPlaceholder}>
-            <ThemedText>Añade una foto de tu prenda</ThemedText>
+            {photoError && (
+              <ThemedText accessibilityRole="alert">{photoError}</ThemedText>
+            )}
+            {imageUri ? (
+              <Image
+                source={{ uri: imageUri }}
+                style={styles.photoPreview}
+                contentFit="contain"
+                accessibilityLabel="Foto seleccionada de la prenda"
+              />
+            ) : (
+              <ThemedText>Añade una foto de tu prenda</ThemedText>
+            )}
           </ThemedView>
 
           <View style={styles.photoActions}>
-            <Pressable disabled style={styles.photoButton}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={takePhoto}
+              style={styles.photoButton}
+            >
+              {" "}
               <ThemedText style={styles.photoButtonText}>Hacer foto</ThemedText>
             </Pressable>
 
@@ -66,7 +116,10 @@ export default function AddGarmentScreen() {
             {isCategoryOpen && (
               <ScrollView
                 nestedScrollEnabled
-                style={[styles.categoryList, { backgroundColor: theme.backgroundElement }]}
+                style={[
+                  styles.categoryList,
+                  { backgroundColor: theme.backgroundElement },
+                ]}
               >
                 {GARMENT_CATEGORIES.map((item) => (
                   <Pressable
@@ -184,6 +237,10 @@ const styles = StyleSheet.create({
     minHeight: 52,
     paddingHorizontal: Spacing.three,
     fontSize: 16,
+  },
+  photoPreview: {
+    width: "100%",
+    height: 220,
   },
   footer: {
     paddingHorizontal: Spacing.four,
