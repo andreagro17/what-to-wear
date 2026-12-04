@@ -1,98 +1,253 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFonts } from "expo-font";
+import { useEffect, useState } from "react";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+import { ThemedText } from "@/components/themed-text";
+import { ThemedView } from "@/components/themed-view";
+import { Spacing } from "@/constants/theme";
+import { useThemePreference } from "@/context/theme-preference";
+import { useTheme } from "@/hooks/use-theme";
 
 export default function HomeScreen() {
+  const [fontsLoaded] = useFonts({
+    PlayfairDisplay: require("../../assets/fonts/PlayfairDisplay-VariableFont_wght.ttf"),
+  });
+  const [interLoaded] = useFonts({
+    Inter: require("../../assets/fonts/Inter-VariableFont_opsz,wght.ttf"),
+  });
+
+  const [hasMounted, setHasMounted] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const theme = useTheme();
+  const { colorScheme, toggleColorScheme } = useThemePreference();
+
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
+
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
+        <View
+          style={[
+            styles.header,
+            { borderBottomColor: theme.backgroundSelected },
+          ]}
+        >
+          <ThemedText
+            style={[
+              styles.headerTitle,
+              hasMounted && fontsLoaded ? styles.titleFont : undefined,
+            ]}
+          >
+            ¿Qué me pongo hoy?
           </ThemedText>
-        </ThemedView>
+          <View style={styles.headerActions}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={
+                colorScheme === "dark"
+                  ? "Activar tema claro"
+                  : "Activar tema oscuro"
+              }
+              onPress={toggleColorScheme}
+              style={styles.menuButton}
+            >
+              <ThemedText style={styles.menuIcon}>
+                {colorScheme === "dark" ? "☀" : "☾"}
+              </ThemedText>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={menuOpen ? "Cerrar menú" : "Abrir menú"}
+              accessibilityState={{ expanded: menuOpen }}
+              onPress={() => setMenuOpen((open) => !open)}
+              style={styles.menuButton}
+            >
+              <ThemedText style={styles.menuIcon}>
+                {menuOpen ? "×" : "☰"}
+              </ThemedText>
+            </Pressable>
+          </View>
+        </View>
+        {menuOpen && (
+          <View
+            style={[
+              styles.menu,
+              { borderBottomColor: theme.backgroundSelected },
+            ]}
+          >
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setMenuOpen(false)}
+              style={styles.menuItem}
+            >
+              <ThemedText>Inicio</ThemedText>
+            </Pressable>
+            <Pressable
+              disabled
+              accessibilityRole="button"
+              style={styles.menuItem}
+            >
+              <ThemedText themeColor="textSecondary">
+                Mi armario · Próximamente
+              </ThemedText>
+            </Pressable>
+            <Pressable
+              disabled
+              accessibilityRole="button"
+              style={styles.menuItem}
+            >
+              <ThemedText themeColor="textSecondary">
+                Mis conjuntos · Próximamente
+              </ThemedText>
+            </Pressable>
+          </View>
+        )}
+        <ScrollView contentContainerStyle={styles.content}>
+          <View style={styles.heading}>
+            <ThemedText
+              type="title"
+              accessibilityRole="header"
+              style={[
+                styles.title,
+                hasMounted && fontsLoaded ? styles.titleFont : undefined,
+              ]}
+            >
+              ¿Qué me pongo hoy?
+            </ThemedText>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+            <ThemedText
+              style={
+                hasMounted && interLoaded ? styles.subtitleFont : undefined
+              }
+            >
+              Tu armario digital, poco a poco.
+            </ThemedText>
+          </View>
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+          <View style={styles.actions}>
+            <Pressable disabled style={styles.secondaryButton}>
+              <ThemedText
+                style={[
+                  styles.secondaryButtonText,
+                  hasMounted && interLoaded ? styles.subtitleFont : undefined,
+                ]}
+              >
+                Añadir prenda
+              </ThemedText>
+            </Pressable>
 
-        {Platform.OS === 'web' && <WebBadge />}
+            <Pressable disabled style={styles.primaryButton}>
+              <ThemedText
+                style={[
+                  styles.primaryButtonText,
+                  hasMounted && interLoaded ? styles.subtitleFont : undefined,
+                ]}
+              >
+                Crear conjunto
+              </ThemedText>
+            </Pressable>
+          </View>
+        </ScrollView>
       </SafeAreaView>
     </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
+  title: {
+    fontSize: 90,
+    lineHeight: 94,
+    textTransform: "uppercase",
+  },
+  titleFont: {
+    fontFamily: "PlayfairDisplay",
+  },
+  subtitleFont: {
+    fontFamily: "Inter",
+  },
   container: {
     flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
   },
   safeArea: {
     flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
+  },
+  header: {
+    minHeight: 64,
+    paddingLeft: Spacing.four,
+    paddingRight: Spacing.three,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
   },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
+  headerTitle: {
+    flexShrink: 1,
+    fontSize: 16,
+    fontWeight: "700",
+  },
+  headerActions: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  menuButton: {
+    width: 48,
+    height: 48,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  menuIcon: {
+    fontSize: 25,
+    lineHeight: 32,
+  },
+  menu: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+    paddingVertical: Spacing.two,
   },
-  title: {
-    textAlign: 'center',
+  menuItem: {
+    minHeight: 48,
+    justifyContent: "center",
   },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
+  content: {
+    flexGrow: 1,
+    justifyContent: "space-between",
+    paddingVertical: Spacing.five,
+    paddingHorizontal: Spacing.four,
     gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  },
+  heading: {
+    gap: Spacing.three,
+  },
+  actions: {
+    gap: Spacing.three,
+  },
+  primaryButton: {
+    backgroundColor: "#242424",
+    borderRadius: 0,
+    minHeight: 52,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  primaryButtonText: {
+    color: "#FFFFFF",
+    fontWeight: "700",
+  },
+
+  secondaryButton: {
+    backgroundColor: "#E5E5E5",
+    borderRadius: 0,
+    minHeight: 52,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  secondaryButtonText: {
+    color: "#242424",
+    fontWeight: "700",
   },
 });
