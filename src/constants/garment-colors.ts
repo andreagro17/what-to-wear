@@ -1,0 +1,16 @@
+export const GARMENT_COLORS = [
+  "Negro",
+  "Blanco",
+  "Gris",
+  "Beige",
+  "Marrón",
+  "Rojo",
+  "Rosa",
+  "Naranja",
+  "Amarillo",
+  "Verde",
+  "Azul",
+  "Morado",
+  "Multicolor",
+  "Otro",
+] as const;

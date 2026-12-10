@@ -1,5 +1,5 @@
 import { GARMENT_CATEGORIES } from "@/constants/garment-categories";
-import { useAppFonts } from "@/context/app-fonts";
+import { GARMENT_COLORS } from "@/constants/garment-colors";
 import { useTheme } from "@/hooks/use-theme";
 import { useState } from "react";
 import {
@@ -7,7 +7,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  TextInput,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -26,8 +25,8 @@ export default function AddGarmentScreen() {
   const [category, setCategory] = useState<GarmentCategory | null>(null);
   const [isCategoryOpen, setIsCategoryOpen] = useState(false);
   const [color, setColor] = useState("");
+  const [isColorOpen, setIsColorOpen] = useState(false);
   const theme = useTheme();
-  const fonts = useAppFonts();
   async function takePhoto() {
     setPhotoError(null);
 
@@ -97,62 +96,108 @@ export default function AddGarmentScreen() {
               </ThemedText>
             </Pressable>
           </View>
-          <ThemedText type="smallBold">Categoría</ThemedText>
+          <View style={styles.selectors}>
+            <View style={styles.selectorColumn}>
+              <ThemedText type="smallBold">Categoría</ThemedText>
+              <ThemedView type="backgroundElement" style={styles.categoryContainer}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Categoría: ${category ?? "sin seleccionar"}`}
+                  accessibilityState={{ expanded: isCategoryOpen }}
+                  onPress={() => {
+                    setIsColorOpen(false);
+                    setIsCategoryOpen((open) => !open);
+                  }}
+                  style={styles.categoryPlaceholder}
+                >
+                  <ThemedText numberOfLines={1} style={styles.selectorValue}>
+                    {category ?? "Seleccionar"}
+                  </ThemedText>
+                  <ThemedText themeColor="textSecondary">
+                    {isCategoryOpen ? "▴" : "▾"}
+                  </ThemedText>
+                </Pressable>
 
-          <ThemedView type="backgroundElement" style={styles.categoryContainer}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ expanded: isCategoryOpen }}
-              onPress={() => setIsCategoryOpen(!isCategoryOpen)}
-              style={styles.categoryPlaceholder}
-            >
-              <ThemedText>{category ?? "Seleccionar categoría"}</ThemedText>
-              <ThemedText themeColor="textSecondary">
-                {isCategoryOpen ? "▴" : "▾"}
-              </ThemedText>
-            </Pressable>
-
-            {isCategoryOpen && (
-              <ScrollView
-                nestedScrollEnabled
-                style={[
-                  styles.categoryList,
-                  { backgroundColor: theme.backgroundElement },
-                ]}
-              >
-                {GARMENT_CATEGORIES.map((item) => (
-                  <Pressable
-                    key={item}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: category === item }}
-                    onPress={() => {
-                      setCategory(item);
-                      setIsCategoryOpen(false);
-                    }}
-                    style={styles.categoryOption}
+                {isCategoryOpen && (
+                  <ScrollView
+                    nestedScrollEnabled
+                    style={[styles.categoryList, { backgroundColor: theme.backgroundElement }]}
                   >
-                    <ThemedText>{item}</ThemedText>
-                  </Pressable>
-                ))}
-              </ScrollView>
-            )}
-          </ThemedView>
-          <ThemedText type="smallBold">Color (opcional)</ThemedText>
+                    {GARMENT_CATEGORIES.map((item) => (
+                      <Pressable
+                        key={item}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: category === item }}
+                        onPress={() => {
+                          setCategory(item);
+                          setIsCategoryOpen(false);
+                        }}
+                        style={styles.categoryOption}
+                      >
+                        <ThemedText>{item}</ThemedText>
+                      </Pressable>
+                    ))}
+                  </ScrollView>
+                )}
+              </ThemedView>
+            </View>
 
-          <TextInput
-            value={color}
-            onChangeText={setColor}
-            placeholder="Por ejemplo, negro"
-            placeholderTextColor={theme.textSecondary}
-            style={[
-              styles.textInput,
-              {
-                backgroundColor: theme.backgroundElement,
-                color: theme.text,
-                fontFamily: fonts.body,
-              },
-            ]}
-          />
+            <View style={styles.selectorColumn}>
+              <ThemedText type="smallBold">Color (opcional)</ThemedText>
+              <ThemedView type="backgroundElement" style={styles.categoryContainer}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Color: ${color || "sin especificar"}`}
+                  accessibilityState={{ expanded: isColorOpen }}
+                  onPress={() => {
+                    setIsCategoryOpen(false);
+                    setIsColorOpen((open) => !open);
+                  }}
+                  style={styles.categoryPlaceholder}
+                >
+                  <ThemedText numberOfLines={1} style={styles.selectorValue}>
+                    {color || "Seleccionar"}
+                  </ThemedText>
+                  <ThemedText themeColor="textSecondary">
+                    {isColorOpen ? "▴" : "▾"}
+                  </ThemedText>
+                </Pressable>
+
+                {isColorOpen && (
+                  <ScrollView
+                    nestedScrollEnabled
+                    style={[styles.categoryList, { backgroundColor: theme.backgroundElement }]}
+                  >
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: !color }}
+                      onPress={() => {
+                        setColor("");
+                        setIsColorOpen(false);
+                      }}
+                      style={styles.categoryOption}
+                    >
+                      <ThemedText>Sin especificar</ThemedText>
+                    </Pressable>
+                    {GARMENT_COLORS.map((item) => (
+                      <Pressable
+                        key={item}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: color === item }}
+                        onPress={() => {
+                          setColor(item);
+                          setIsColorOpen(false);
+                        }}
+                        style={styles.categoryOption}
+                      >
+                        <ThemedText>{item}</ThemedText>
+                      </Pressable>
+                    ))}
+                  </ScrollView>
+                )}
+              </ThemedView>
+            </View>
+          </View>
         </ScrollView>
         <Pressable disabled style={styles.saveButton}>
           <ThemedText style={styles.saveButtonText}>Guardar prenda</ThemedText>
@@ -196,6 +241,20 @@ const styles = StyleSheet.create({
     color: "#242424",
     textAlign: "center",
   },
+  selectors: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: Spacing.three,
+    zIndex: 10,
+  },
+  selectorColumn: {
+    flex: 1,
+    minWidth: 0,
+    gap: Spacing.two,
+  },
+  selectorValue: {
+    flex: 1,
+  },
   categoryPlaceholder: {
     minHeight: 52,
     flexDirection: "row",
@@ -232,14 +291,9 @@ const styles = StyleSheet.create({
     zIndex: 10,
     elevation: 10,
   },
-  textInput: {
-    minHeight: 52,
-    paddingHorizontal: Spacing.three,
-    fontSize: 16,
-  },
   photoPreview: {
     width: "100%",
-    height: 220,
+    height: 132,
   },
   footer: {
     paddingHorizontal: Spacing.four,
