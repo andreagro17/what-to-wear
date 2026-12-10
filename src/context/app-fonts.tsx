@@ -9,11 +9,8 @@ type AppFonts = {
 const AppFontsContext = createContext<AppFonts>({ display: undefined, body: undefined });
 
 export function AppFontsProvider({ children }: { children: ReactNode }) {
-  const [displayLoaded] = useFonts({
+  const [fontLoaded] = useFonts({
     CabinetGrotesk: require("../../assets/fonts/CabinetGrotesk-Variable.ttf"),
-  });
-  const [bodyLoaded] = useFonts({
-    Inter: require("../../assets/fonts/Inter-VariableFont_opsz,wght.ttf"),
   });
   const [hasMounted, setHasMounted] = useState(false);
 
@@ -21,13 +18,10 @@ export function AppFontsProvider({ children }: { children: ReactNode }) {
     setHasMounted(true);
   }, []);
 
+  const family = hasMounted && fontLoaded ? "CabinetGrotesk" : undefined;
+
   return (
-    <AppFontsContext.Provider
-      value={{
-        display: hasMounted && displayLoaded ? "CabinetGrotesk" : undefined,
-        body: hasMounted && bodyLoaded ? "Inter" : undefined,
-      }}
-    >
+    <AppFontsContext.Provider value={{ display: family, body: family }}>
       {children}
     </AppFontsContext.Provider>
   );
