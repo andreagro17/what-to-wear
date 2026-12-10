@@ -10,40 +10,45 @@ import { useTheme } from "@/hooks/use-theme";
 
 export default function HomeScreen() {
   const theme = useTheme();
+
   return (
     <ThemedView style={styles.container}>
-      <SafeAreaView edges={["bottom"]} style={styles.safeArea}>
-        <ScrollView contentContainerStyle={styles.content}>
-          <View style={styles.heading}>
-            <View style={styles.brand}>
-              <Image
-                source={require("../../assets/LogoXL.png")}
-                style={styles.logo}
-                contentFit="contain"
-                accessibilityLabel="Logotipo de What to wear"
-              />
-              <ThemedText
-                type="title"
-                accessibilityRole="header"
-                style={styles.title}
-              >
-                WHAT TO WEAR
-              </ThemedText>
-              <View style={[styles.divider, { backgroundColor: theme.text }]} />
-              <ThemedText style={styles.subtitle}>
-                Tu armario digital, cada día.
-              </ThemedText>
+      <ThemedView style={{ flex: 1 }}>
+        <SafeAreaView edges={["bottom"]} style={styles.safeArea}>
+          <ScrollView contentContainerStyle={styles.content}>
+            <View style={styles.heading}>
+              <View style={styles.brand}>
+                <Image
+                  source={require("../../assets/LogoXL.png")}
+                  style={styles.logo}
+                  contentFit="contain"
+                  accessibilityLabel="Logotipo de What to wear"
+                />
+                <ThemedText
+                  type="title"
+                  accessibilityRole="header"
+                  style={styles.title}
+                >
+                  WHAT TO WEAR
+                </ThemedText>
+                <View
+                  style={[styles.divider, { backgroundColor: theme.text }]}
+                />
+                <ThemedText style={styles.subtitle}>
+                  Tu armario digital, cada día.
+                </ThemedText>
+              </View>
             </View>
-          </View>
-        </ScrollView>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.navigate("/add-garment")}
-          style={styles.primaryButton}
-        >
-          <ThemedText style={styles.primaryButtonText}>Empezar</ThemedText>
-        </Pressable>
-      </SafeAreaView>
+          </ScrollView>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.navigate("/add-garment")}
+            style={styles.primaryButton}
+          >
+            <ThemedText style={styles.primaryButtonText}>Empezar</ThemedText>
+          </Pressable>
+        </SafeAreaView>
+      </ThemedView>
     </ThemedView>
   );
 }
