@@ -38,7 +38,7 @@ export default function HomeScreen() {
         </ScrollView>
         <Pressable
           accessibilityRole="button"
-          onPress={() => router.navigate("/add-garment")}
+          onPress={() => router.navigate("/today")}
           style={styles.primaryButton}
         >
           <ThemedText style={styles.primaryButtonText}>Empezar</ThemedText>
