@@ -11,6 +11,14 @@ export type CurrentWeatherState =
   | { status: "ready"; data: CurrentWeather }
   | { status: "error"; message: string };
 
+// Two decimals (~1 km) are enough for weather and avoid sending exact coordinates.
+function roundCoordinate(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
+// Weather changes slowly, so a 30-minute-old position is good enough.
+const LAST_POSITION_MAX_AGE_MS = 30 * 60 * 1000;
+
 export function useCurrentWeather(): CurrentWeatherState {
   const [weather, setWeather] = useState<CurrentWeatherState>({
     status: "loading",
@@ -22,8 +30,11 @@ export function useCurrentWeather(): CurrentWeatherState {
 
     async function loadWeather(): Promise<void> {
       try {
-        const permission = await Location.requestForegroundPermissionsAsync();
-        if (!permission.granted) {
+        let { granted } = await Location.getForegroundPermissionsAsync();
+        if (!granted) {
+          ({ granted } = await Location.requestForegroundPermissionsAsync());
+        }
+        if (!granted) {
           if (isActive) {
             setWeather({
               status: "error",
@@ -34,10 +45,12 @@ export function useCurrentWeather(): CurrentWeatherState {
           return;
         }
 
-        const position = await Location.getCurrentPositionAsync({});
+        const position =
+          (await Location.getLastKnownPositionAsync({ maxAge: LAST_POSITION_MAX_AGE_MS })) ??
+          (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low }));
         const data = await fetchCurrentWeather(
-          position.coords.latitude,
-          position.coords.longitude,
+          roundCoordinate(position.coords.latitude),
+          roundCoordinate(position.coords.longitude),
           controller.signal,
         );
 
