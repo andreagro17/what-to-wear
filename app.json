@@ -26,6 +26,14 @@
     "plugins": [
       "expo-router",
       [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Necesitamos acceder a la cámara para fotografiar tus prendas.",
+          "photosPermission": "Necesitamos acceder a tus fotos para añadir prendas a tu armario.",
+          "microphonePermission": false
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#208AEF",
