@@ -1,3 +1,4 @@
+import { Image } from "expo-image";
 import { router } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -12,12 +13,18 @@ export default function HomeScreen() {
       <SafeAreaView edges={["bottom"]} style={styles.safeArea}>
         <ScrollView contentContainerStyle={styles.content}>
           <View style={styles.heading}>
+            <Image
+              source={require("../../assets/Logo.png")}
+              style={styles.logo}
+              contentFit="contain"
+              accessibilityLabel="Logotipo de What to wear"
+            />
             <ThemedText
               type="title"
               accessibilityRole="header"
               style={styles.title}
             >
-              ¿Qué me pongo hoy?
+              WHAT TO WEAR
             </ThemedText>
 
             <ThemedText>Tu armario digital, poco a poco.</ThemedText>
@@ -47,6 +54,10 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
+  logo: {
+    width: 72,
+    height: 72,
+  },
   title: {
     fontSize: 90,
     lineHeight: 94,

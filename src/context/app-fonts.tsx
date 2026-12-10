@@ -10,7 +10,7 @@ const AppFontsContext = createContext<AppFonts>({ display: undefined, body: unde
 
 export function AppFontsProvider({ children }: { children: ReactNode }) {
   const [displayLoaded] = useFonts({
-    PlayfairDisplay: require("../../assets/fonts/PlayfairDisplay-VariableFont_wght.ttf"),
+    CabinetGrotesk: require("../../assets/fonts/CabinetGrotesk-Variable.ttf"),
   });
   const [bodyLoaded] = useFonts({
     Inter: require("../../assets/fonts/Inter-VariableFont_opsz,wght.ttf"),
@@ -24,7 +24,7 @@ export function AppFontsProvider({ children }: { children: ReactNode }) {
   return (
     <AppFontsContext.Provider
       value={{
-        display: hasMounted && displayLoaded ? "PlayfairDisplay" : undefined,
+        display: hasMounted && displayLoaded ? "CabinetGrotesk" : undefined,
         body: hasMounted && bodyLoaded ? "Inter" : undefined,
       }}
     >
